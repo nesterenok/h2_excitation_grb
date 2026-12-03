@@ -8,7 +8,7 @@
 #include "h2_microphysics.h"
 #include "spectroscopy.h"
 #include "coll_rates_h2.h"
-#include "h2_uv_pump_data.h"
+#include "h2_uv_pump_data_extended.h"
 #include <cstring>
 #include <array>
 
@@ -290,26 +290,3 @@ public:
 // saving H2 level quantum numbers and energies of the ground electronic state, for which data are saved,
 void save_h2_levels_used(const std::string& output_path, const energy_diagram &);
 
-
-class h2_population_evolution_data {
-protected:
-    int verbosity, nb_lev_h2;
-   
-    const energy_diagram * h2_di;
-    const einstein_coeff* h2_einst;
-
-public:
-    // function defining the ODE system for the evolution of the parameters
-    int f(realtype t, N_Vector y, N_Vector ydot);
-    void set_tolerances(N_Vector abs_tol);
-
-    int get_nb_of_h2_lev() const { return nb_lev_h2; }
-    int get_level_nb_h2(int v, int j) const;  // returns the nb of the H2 level belonging to the ground electronic state, 
-    int get_vibr_nb_h2(int level_nb) const;   // returns the vibration quantum nb of the ground electronic state of H2,
-
-     // returns energy in [eV cm-3] locked in ro-vibrational data:
-    double get_energy_h2_rovibr(N_Vector y);
-
-    h2_population_evolution_data(const std::string& data_path, const std::string& output_path, int verb);
-    ~h2_population_evolution_data();
-};

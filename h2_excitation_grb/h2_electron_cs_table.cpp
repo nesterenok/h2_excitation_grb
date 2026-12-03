@@ -7,7 +7,7 @@
 #include "constants.h"
 #include "spectroscopy.h"
 #include "h2_microphysics.h"
-#include "h2_uv_pump_data.h"
+#include "h2_uv_pump_data_extended.h"
 #include "h2_electron_cs_table.h"
 
 using namespace std;

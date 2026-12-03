@@ -15,7 +15,7 @@
 #include <limits>
 
 #include "constants.h"
-#include "h2_uv_pump_data.h"
+#include "h2_uv_pump_data_extended.h"
 
 #define MAX_TEXT_LINE_WIDTH 240  // maximal size of the comment lines in the files,
 #define SOURCE_NAME "h2_uv_pump_data.cpp"

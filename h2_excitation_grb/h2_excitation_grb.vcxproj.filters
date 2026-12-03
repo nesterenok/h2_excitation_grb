@@ -18,10 +18,7 @@
     <ClCompile Include="h2_excitation_grb.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="dynamic_array.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="h2_saving_data.cpp">
+    <ClCompile Include="saving_data.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="..\..\c_type_shock\c_type_shock\spectroscopy.cpp">
@@ -39,7 +36,7 @@
     <ClCompile Include="h2_microphysics.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="h2_uv_pump_data.cpp">
+    <ClCompile Include="h2_uv_pump_data_extended.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\input_data\mathematics\integration.cpp">
@@ -57,12 +54,12 @@
     <ClCompile Include="h2_electron_cs_table.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\input_data\mathematics\dynamic_array.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="dynamic_array.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="h2_saving_data.h">
+    <ClInclude Include="saving_data.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="..\..\c_type_shock\c_type_shock\spectroscopy.h">
@@ -86,10 +83,10 @@
     <ClInclude Include="..\..\..\input_data\mathematics\utils.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="h2_uv_pump_data.h">
+    <ClInclude Include="h2_uv_pump_data_extended.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="h2_parameters.h">
+    <ClInclude Include="parameters.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\input_data\mathematics\integration.h">
@@ -105,6 +102,9 @@
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="h2_electron_cs_table.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\input_data\mathematics\dynamic_array.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>

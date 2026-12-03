@@ -1,5 +1,8 @@
-#pragma once
+//
+// The header and source files "saving_data.h" and "saving_data.cpp" are different for each project.
+//
 
+#pragma once
 #include <cstring>
 #include <vector>
 
@@ -11,13 +14,6 @@
 // Saving parameters of the model
 void save_model_parameters_mono(const std::string& output_path, double conc_h_tot, double pop_j0, double pop_j1, double ioniz_fract,
     double he_abund, double electron_conc, double electron_energy);
-
-// grb_cloud_distance - distance from the GRB source to the cloud boundary [cm],
-// grb_distance       - distance from the GRB source to the centre of the cloud layer [cm],
-// hcolumn_dens       - from the cloud boundary to the cloud layer centre [cm-2],
-void save_model_parameters_grb_xrays(const std::string& output_path,  double conc_h_tot, double op_ratio_h2, double ioniz_fract, double dust_gas_mass_ratio, 
-    double grain_radius, double grain_nb_density, double grb_cloud_distance, double grb_distance, double hcolumn_density, int layer_nb);
-
 
 // Evolution of electron spectrum with time,  
 // Note, the data unit is the number of electrons in the energy interval per cm3 (is not divided by energy bin),
@@ -77,15 +73,3 @@ void save_output_parameters_mono(const std::string& output_path, double conc_h_t
 void save_output_excitation_yields(const std::string& output_path, double conc_h_tot, double pop_j0, double pop_j1, double electron_conc, double electron_energy,
     const std::vector<dynamic_array>& h2_electr_excit_xlevels_arr,
     const std::vector<dynamic_array>& h2_vibr_excit_xlevels_arr);
-
-
-void save_output_parameters_grb(const std::string& output_path, double conc_h_tot, 
-    double grb_cloud_distance, double grb_distance, double hcolumn_density, int lay_nb);
-
-
-
-// is used in GRB electrons simulations
-void save_phys_param_evolution(const std::string& output_path, double conc_h_tot, const std::vector<double>& time_moments,
-    const std::vector<double>& neut_temp_arr, const std::vector<double>& ion_temp_arr, const std::vector<double>& dust_charge_arr,
-    const std::vector<dynamic_array>& conc_data);
-

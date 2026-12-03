@@ -1,3 +1,7 @@
+//
+// The header file "parameters.h" is different for each project.
+//
+
 #pragma once
 
 const std::string chemical_species[] = { "e-", "H", "H+", "H2", "H2+", "He", "He+", "He++",

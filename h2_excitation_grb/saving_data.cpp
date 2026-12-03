@@ -1,6 +1,8 @@
+//
+// The header and source files "saving_data.h" and "saving_data.cpp" are different for each project.
+//
 
 #define _CRT_SECURE_NO_WARNINGS
-
 #include <omp.h>
 #include <iostream>
 #include <iomanip>
@@ -11,8 +13,8 @@
 #include <limits>
 
 #include "constants.h"
-#include "h2_saving_data.h"
-#include "h2_parameters.h"
+#include "saving_data.h"
+#include "parameters.h"
 using namespace std;
 
 
@@ -64,66 +66,6 @@ void save_model_parameters_mono(const std::string& output_path, double conc_h_to
 
 	output.close();
 }
-
-void save_model_parameters_grb_xrays(const std::string& output_path,  double conc_h_tot, double op_ratio_h2, double ioniz_fract, double dust_gas_mass_ratio, 
-	double grain_radius, double grain_nb_density, double grb_cloud_distance, double grb_distance, double hcolumn_density, int layer_nb)
-{
-	time_t timer;
-	char* ctime_str;
-
-	string fname;
-	ofstream output;
-
-	fname = output_path + "h2grb_parameters_input.txt";
-	output.open(fname.c_str());
-	
-	output << scientific;
-	output.precision(5);
-
-	timer = time(NULL);
-	ctime_str = ctime(&timer);
-
-	output << "!H2-electron propagation parameters, date " << ctime_str;
-	if (layer_nb >= 0) {
-		output << left << "!Molecular cloud parameters:" << endl
-			<< "!Cloud layer number:" << endl << layer_nb << endl
-			<< "!Distance from the GRB source to the cloud boundary [pc]:" << endl << grb_cloud_distance / PARSEC << endl
-			<< "!Distance from the GRB source to the centre of the cloud layer [pc]:" << endl 
-			<< setprecision(7) << grb_distance / PARSEC << setprecision(5) << endl
-			<< "!H column density passed by the GRB, from the cloud boundary to the cloud layer centre [cm-2]:" << endl << hcolumn_density << endl;
-	}
-	output << left << "!Gas parameters:" << endl
-		<< "!H nuclei concentration [cm-3]:" << endl << conc_h_tot << endl
-		<< "!Initial H2 concentration [cm-3]:" << endl << 0.5 * conc_h_tot << endl
-		<< "!Initial H2 OPR:" << endl << op_ratio_h2 << endl;
-	
-	output << left << "!Coulomb losses (0/1):" << endl << CALC_EL_LOSSES_THERMAL_EL << endl
-		<< "!Ionization fraction of thermal electrons:" << endl << ioniz_fract << endl
-		<< "!Thermal electron temperature (initial) [K]:" << endl << THERMAL_EL_TEMPERATURE << endl;
-	
-	output << left << "!Collisions of H2 with H2, He included (0/1):" << endl << H2_COLLISIONS_WITH_H2_HE << endl
-		<< "!Temperature of the neutral gas in the cloud (initial) [K]:" << endl << THERMAL_NEUTRAL_TEMPERATURE << endl;
-
-	output << left << "!Nb of H2 vibrational states taking into account in electron-impact excitation:" << endl << USED_NB_OF_H2_VSTATES_X1SG << endl;
-	
-	output << left << "!Dust parameters:" << endl
-		<< "!Dust-gas mass ratio:" << endl << dust_gas_mass_ratio << endl
-		<< "!Initial grain radius [cm]:" << endl << grain_radius << endl
-		<< "!Grain number density [cm-3]:" << endl << grain_nb_density << endl;	
-
-	output << left << "!Nb of bins per order in the electron energy grid (default 100):" << endl
-		<< NB_OF_BINS_PER_ORDER_EL << endl;
-
-#ifdef _OPENMP
-	output << left << "!Nb of processors in OpenMP:" << endl 
-		<< omp_get_max_threads() << endl;
-#else
-	output << left << "!No OpenMP" << endl << "1" << endl;
-#endif
-
-	output.close();
-}
-
 
 void save_electron_spectrum_evolution(const string& output_path, const vector<double>& electron_energies_grid, const vector<double>& electron_energy_bin_size,
 	const vector<double>& time_moments, const vector<dynamic_array>& spectrum_data, double conc_h_tot)
@@ -306,6 +248,7 @@ void save_h2_populations_evolution(const string& output_path, const vector<doubl
 	}
 	output.close();
 }
+
 
 void save_h2_vibr_populations_evolution(const string& output_path, const vector<double>& time_moments,
 	const vector<dynamic_array>& h2_popdens_v_data, double conc_h_tot, int nb_lev_h2, string id)
@@ -1000,83 +943,5 @@ void save_output_excitation_yields(const string& output_path, double conc_h_tot,
 		output << left << setw(12) << h2_electr_excit_xlevels_arr.back().arr[j];
 	}
 	output << endl;
-	output.close();
-}
-
-
-void save_output_parameters_grb(const std::string& output_path, double conc_h_tot, 
-	double grb_cloud_distance, double grb_distance, double hcolumn_density, int lay_nb)
-{
-	bool do_files_exist = false;
-	string fname;
-	ofstream output;
-
-	// Saving the general parameters of the electron energy degradation,
-	fname = output_path + "h2grb_output_parameters.txt";
-
-	// Checking if files exist
-	ifstream fcheck(fname.c_str());
-	if (fcheck.good()) {
-		do_files_exist = true;
-	}
-	else {
-		do_files_exist = false;
-	}
-
-	output.open(fname.c_str(), ios_base::app);
-	output << scientific;
-	output.precision(5);
-
-	if (!do_files_exist) {
-		output << left << "!Parameters of the electron energy degradation after GRB in molecular cloud," << endl
-			<< "!H nuclei concentration [cm-3]: " << conc_h_tot << endl
-			<< "!Distance from the GRB source to the cloud boundary [pc]: " << grb_cloud_distance / PARSEC << endl
-			<< "!1. Distance in [cm] from the cloud boundary to the centre of the cloud layer (for which the simulations were performed);" << endl
-			<< "!2. H column density in [cm-2] from the cloud boundary to the centre of the cloud layer;" << endl
-			<< "!3. Cloud layer number;" << endl;
-	}
-	output << left << setw(14) << grb_distance - grb_cloud_distance << setw(14) << hcolumn_density 
-		<< setw(7) << lay_nb << endl;
-	output.close();
-}
-
-
-// is used in GRB electrons simulations
-void save_phys_param_evolution(const string& output_path, double conc_h_tot, const vector<double>& time_moments,
-	const vector<double>& neut_temp_arr, const vector<double>& ion_temp_arr, const vector<double>& dust_charge_arr,
-	const vector<dynamic_array>& conc_data)
-{
-	int i;
-	string fname;
-	ofstream output;
-
-	fname = output_path + "h2grb_physparam_data.txt";
-	output.open(fname.c_str());
-
-	output << scientific;
-	output.precision(6);
-
-	output << left << "!Physical parameters," << endl
-		<< "!temp_n - temperature of neutral component [K]," << endl
-		<< "!temp_i - ion temperature [K]," << endl
-		<< "!dcharge - charge of dust grains [cm-3]," << endl
-		<< "!conc_e - concentration of electrons [cm-3]" << endl;
-
-	output << left << "!H nuclei concentration [cm-3], nb of times," << endl
-		<< "! " << setw(15) << conc_h_tot << setw(7) << (int)neut_temp_arr.size() << endl;
-
-	output << left << setw(13) << "!time(s)" << setw(12) << "temp_n(K)"
-		<< setw(12) << "temp_i(K)" << setw(12) << "dcharge" << setw(12) << "conc_e" << endl;
-
-	for (i = 0; i < (int)neut_temp_arr.size(); i++) {
-		output.precision(3);
-		output << left << setw(13) << time_moments[i];
-
-		output.precision(2);
-		output << left << setw(12) << neut_temp_arr[i]
-			<< setw(12) << ion_temp_arr[i]
-			<< setw(12) << dust_charge_arr[i]
-			<< setw(12) << conc_data[i].arr[EL_NB] << endl;
-	}
 	output.close();
 }

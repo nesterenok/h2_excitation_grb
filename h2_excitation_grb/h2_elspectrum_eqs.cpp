@@ -20,7 +20,7 @@
 
 #include "constants.h"
 #include "spectroscopy.h"
-#include "h2_parameters.h"
+#include "parameters.h"
 
 using namespace std;
 #define MAX_TEXT_LINE_WIDTH 240
@@ -249,6 +249,8 @@ elspectra_evolution_data::elspectra_evolution_data(const string& data_path, cons
 	h2_di_dminus = new h2_diagram(electronic_state = 6, data_path, h2_mol, nb_lev_h2_dminus, verbosity);
 
 	// M. Glass-Maujean, private communication (2025),
+	// Note: not of all energy levels are used, 
+	// because of the absence of cross sections for some transitions X->B' and X->D for given (v,J) of upper electronic state;
 	nb_lev_h2_bpp = 276;
 	h2_di_bpp = new h2_diagram(electronic_state = 7, data_path, h2_mol, nb_lev_h2_bpp, verbosity);
 
@@ -2225,7 +2227,7 @@ int elspectra_evolution_data::f(realtype t, N_Vector y, N_Vector ydot)
 	enloss_data.neutral_coll_heating = 0.;
 
 #if (H2_COLLISIONS_WITH_H2_HE)
-	// evaluation of the concentrations of para-H2,
+	// evaluation of the concentrations of para-H2 based on the level populations,
 	conc_ph2 = 0.;
 	for (i = 0; i < nb_lev_h2; i++) {
 		if (rounding(h2_di->lev_array[i].spin) == 0) {
@@ -2239,6 +2241,7 @@ int elspectra_evolution_data::f(realtype t, N_Vector y, N_Vector ydot)
 		y_data[he_nb], conc_ph2, y_data[h2_nb] - conc_ph2, y_data[h_nb], 0., coll_partn_conc, indices);
 
 	x1 = 0.;
+	// Note: the parallel calculations of the loop may be longer 
 #pragma omp parallel reduction(+: x1) private(i, j, down_rate, up_rate)
 	{
 		double* arr = new double[nb_lev_h2];
@@ -2410,7 +2413,7 @@ void elspectra_evolution_data::derivatives_h2_electronic_sg_su(const realtype* y
 							delta_en = (up_lev_ref.energy - low_lev_ref.energy) * CM_INVERSE_TO_EV;
 
 							for (i = el_min_nb; i < nb_of_el_energies; i++) {
-								if (electron_energies_grid[i] > delta_en) 
+								if (electron_energies_grid[i] > delta_en)  // for B'' and D' the rate maybe slightly overestimated
 								{
 									en = electron_energies[i] - delta_en;
 									if (en < 0.) {
@@ -3560,96 +3563,6 @@ void save_h2_levels_used(const std::string& output_path, const energy_diagram & 
 		}
 	}
 	output.close();
-}
-
-
-h2_population_evolution_data::h2_population_evolution_data(const string& data_path, const string& output_path, int verb) : 
-	verbosity(verb)
-{
-	int isotope;
-
-	// new H2 molecule data (Roueff et al. A&A 630, A58, 2019), max number of levels is 302,
-	nb_lev_h2 = 302;
-	molecule h2_mol("H2", isotope = 1, 2. * ATOMIC_MASS_UNIT);
-
-	h2_di = new h2_diagram_roueff2019(data_path, h2_mol, nb_lev_h2, verbosity);
-	h2_einst = new h2_einstein_coeff_roueff2019(data_path, h2_di, verbosity);
-	
-	// saving H2 levels of the ground electronic state that are used in simulations,
-	save_h2_levels_used(output_path, *h2_di);
-}
-
-h2_population_evolution_data::~h2_population_evolution_data()
-{
-	delete h2_di;
-	delete h2_einst;
-}
-
-int h2_population_evolution_data::get_level_nb_h2(int v, int j) const
-{
-	int nb;
-	nb = h2_di->get_nb(v, j);
-	return nb;
-}
-
-int h2_population_evolution_data::get_vibr_nb_h2(int nb) const
-{
-	if (nb < 0 || nb >= nb_lev_h2)
-		return -1;
-	return h2_di->lev_array[nb].v;
-}
-
-double h2_population_evolution_data::get_energy_h2_rovibr(N_Vector y)
-{
-	double energy_in_rovibr_levels = 0.;
-	realtype* y_data = NV_DATA_S(y);
-
-	// level energy in [cm-1], population density in [cm-3]
-	for (int i = 2; i < nb_lev_h2; i++) {
-		if (rounding(h2_di->lev_array[i].spin) == 0) {
-			energy_in_rovibr_levels += h2_di->lev_array[i].energy * y_data[i];
-		}
-		else {
-			energy_in_rovibr_levels += (h2_di->lev_array[i].energy - h2_di->lev_array[1].energy) * y_data[i];
-		}
-	}
-	return energy_in_rovibr_levels * CM_INVERSE_TO_EV;  // in [eV cm-3]
-}
-
-
-int h2_population_evolution_data::f(realtype t, N_Vector y, N_Vector ydot)
-{
-	int i, j;
-	double x, down_rate, up_rate;
-	realtype* y_data, * ydot_data;
-	
-	y_data = NV_DATA_S(y);
-	ydot_data = NV_DATA_S(ydot);
-
-	for (i = 0; i < nb_lev_h2; i++) {
-		ydot_data[i] = 0.;
-	}
-
-	// Radiative transitions in H2 (only radiative decay)
-	for (i = 1; i < nb_lev_h2; i++) {
-		for (j = 0; j < i; j++) {
-			if (h2_einst->arr[i][j] > 1.e-99)
-			{
-				x = h2_einst->arr[i][j] * y_data[i];
-				ydot_data[j] += x;
-				ydot_data[i] -= x;
-			}
-		}
-	}
-	return 0;
-}
-
-void h2_population_evolution_data::set_tolerances(N_Vector abs_tol)
-{
-	int i;
-	for (i = 0; i < nb_lev_h2; i++) {
-		NV_Ith_S(abs_tol, i) = ABS_POPULATION_ERROR_SOLVER;
-	}
 }
 
 
